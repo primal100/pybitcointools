@@ -354,6 +354,20 @@ class TestBIP0032(unittest.TestCase):
                 )
             )
 
+    def test_public_children_use_wallet_prefixes(self):
+        seed = bytes.fromhex('000102030405060708090a0b0c0d0e0f')
+        for coin in (Bitcoin(), Bitcoin(testnet=True)):
+            for script_type in ('p2pkh', 'p2wpkh', 'p2wpkh-p2sh'):
+                with self.subTest(network=coin.display_name, script=script_type):
+                    prefixes = (coin.xprv_headers[script_type].to_bytes(4, 'big'),
+                                coin.xpub_headers[script_type].to_bytes(4, 'big'))
+                    root = bip32_master_key(seed, prefixes)
+                    parent = bip32_privtopub(root, prefixes)
+                    expected = bip32_ckd(parent, 'm/0/1', prefixes)
+                    self.assertEqual(bip32_ckd(root, 'm/0/1', prefixes, public=True), expected)
+                    self.assertEqual(bip32_ckd(parent, 'm/0/1', prefixes, public=True), expected)
+                    self.assertTrue(is_xpub(expected, prefixes))
+
     def test_all_testnet(self):
         test_vectors = [
             [[], 'tprv8ZgxMBicQKsPeDgjzdC36fs6bMjGApWDNLR9erAXMs5skhMv36j9MV5ecvfavji5khqjWaWSFhN3YcCUUdiKH6isR4Pwy3U5y5egddBr16m'],

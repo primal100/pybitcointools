@@ -154,7 +154,9 @@ def bip32_ckd(key, path, prefixes=DEFAULT, public=False):
         pathlist = parse_bip32_path(path)
     for i, p in enumerate(pathlist):
         key = bip32_serialize(raw_bip32_ckd(bip32_deserialize(key, prefixes), p, prefixes), prefixes)
-    return key if not public else bip32_privtopub(key)
+    if public and not is_xpub(key, prefixes):
+        return bip32_privtopub(key, prefixes)
+    return key
 
 def bip32_master_key(seed, prefixes=DEFAULT):
     I = hmac.new(

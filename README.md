@@ -286,6 +286,12 @@ Dash example:
     > assert coin.privtoaddr(priv3) == addr3
     True
     
+For low-level testnet BIP32 derivation, pass the matching private and public
+version bytes together. For example, given a standard testnet account key
+`tprv`, derive the extended public key for its first receiving address with
+`bip32_ckd(tprv, "m/0/0", (TESTNET_PRIVATE, TESTNET_PUBLIC), public=True)`.
+Wallet helpers select the appropriate network and script-type prefixes automatically.
+
 ### BIP39-BIP49 Segwit Wallets:
 
     > from cryptos import *
