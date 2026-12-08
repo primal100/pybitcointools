@@ -148,6 +148,21 @@ class TestElectrumWalletInternalConsistency(unittest.TestCase):
                 )
 
 
+class TestMessageVerification(unittest.TestCase):
+    def test_signer_as_key_or_address(self):
+        key = sha256('message verification test key')
+        wrong_key = sha256('other message verification test key')
+        for coin in (Bitcoin(), Bitcoin(testnet=True)):
+            addr = coin.privtoaddr(key)
+            for message in ('', 'hello', addr):
+                with self.subTest(address=addr, message=message):
+                    sig = ecdsa_sign(message, key, coin)
+                    for signer in (privtopub(key), addr):
+                        self.assertTrue(ecdsa_verify(message, sig, signer, coin))
+                        self.assertFalse(ecdsa_verify(message + '!', sig, signer, coin))
+                    self.assertFalse(ecdsa_verify(message, sig, coin.privtoaddr(wrong_key), coin))
+
+
 class TestRawSignRecover(unittest.TestCase):
 
     @classmethod
