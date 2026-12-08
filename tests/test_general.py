@@ -44,6 +44,15 @@ class TestECCArithmetic(unittest.TestCase):
             self.assertEqual(G[0], multiply(divide(G, x), x)[0])
 
 
+class TestSHA256(unittest.TestCase):
+    def test_text_and_binary_inputs(self):
+        import hashlib
+        for value in ('', 'π', b'', bytes(range(256))):
+            with self.subTest(value=value):
+                data = value.encode('utf-8') if isinstance(value, str) else value
+                self.assertEqual(sha256(value), hashlib.sha256(data).hexdigest())
+
+
 class TestBases(unittest.TestCase):
 
     @classmethod
