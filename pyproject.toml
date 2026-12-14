@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=66.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptos"
+version = "2.0.9"
+description = "Python Crypto Coin Tools"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Paul Martin", email = "greatestloginnameever@gmail.com"}]
+dynamic = ["dependencies"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+]
+
+[project.urls]
+Homepage = "https://github.com/primal100/pybitcointools"
+
+[project.scripts]
+broadcast = "crypto_scripts.broadcast:main"
+convert_private_key = "crypto_scripts.convert_private_key:main"
+create_private_key = "crypto_scripts.create_private_key:main"
+cryptosend = "crypto_scripts.cryptosend:main"
+explorer = "crypto_scripts.explorer:main"
+get_block_sizes = "crypto_scripts.get_block_sizes:main"
+subscribe = "crypto_scripts.subscribe:main"
+view_private_key_addresses = "crypto_scripts.view_private_key_addresses:main"
+
+[tool.setuptools]
+script-files = ["cryptotool"]
+
+[tool.setuptools.packages.find]
+include = ["cryptos", "cryptos.*", "crypto_scripts"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
