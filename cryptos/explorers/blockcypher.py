@@ -18,8 +18,10 @@ def unspent(*addrs, coin_symbol=None, api_key=None, **kwargs):
     return result
 
 def pushtx(tx, coin_symbol=None, api_key=None):
-    if not re.match('^[0-9a-fA-F]*$', tx):
-        tx = tx.encode('hex')
+    if isinstance(tx, bytes):
+        tx = tx.hex()
+    elif not re.fullmatch('[0-9a-fA-F]*', tx):
+        raise ValueError('Expected transaction bytes or hexadecimal text')
     return api.pushtx(tx, coin_symbol=coin_symbol, api_key=None)
 
 # Gets the transaction output history of an address,

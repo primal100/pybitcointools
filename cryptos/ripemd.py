@@ -45,15 +45,10 @@ except ImportError:
 
 import sys
 
-is_python2 = sys.version_info.major == 2
+is_python2 = False  # Retained for existing imports.
 #block_size = 1
 digest_size = 20
 digestsize = 20
-
-try:
-    range = xrange
-except:
-    pass
 
 class RIPEMD160:
     """Return a new RIPEMD160 object. An optional string argument
@@ -82,15 +77,8 @@ class RIPEMD160:
     
     def hexdigest(self):
         """hexdigest()"""
-        dig = self.digest()
-        hex_digest = ''
-        for d in dig:
-            if (is_python2):
-                hex_digest += '%02x' % ord(d)
-            else:
-                hex_digest += '%02x' % d
-        return hex_digest
-    
+        return self.digest().hex()
+
     def copy(self):
         """copy()"""        
         import copy
@@ -164,14 +152,7 @@ import sys
 import struct
 
 def RMD160Transform(state, block): #uint32 state[5], uchar block[64]
-    x = [0]*16
-    if sys.byteorder == 'little':
-        if is_python2:
-            x = struct.unpack('<16L', ''.join([chr(x) for x in block[0:64]]))
-        else:
-            x = struct.unpack('<16L', bytes(block[0:64]))
-    else:
-        raise "Error!!"
+    x = struct.unpack('<16L', bytes(block[:64]))
     a = state[0]
     b = state[1]
     c = state[2]

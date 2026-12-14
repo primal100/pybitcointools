@@ -49,8 +49,10 @@ def txinputs(base_url, txhash):
     return unspents
 
 def pushtx(base_url, network, tx):
-    if not re.match('^[0-9a-fA-F]*$', tx):
-        tx = tx.encode('hex')
+    if isinstance(tx, bytes):
+        tx = tx.hex()
+    elif not re.fullmatch('[0-9a-fA-F]*', tx):
+        raise ValueError('Expected transaction bytes or hexadecimal text')
 
     url = sendtx_url % base_url
     response = requests.post(url, {'rawtx': tx})

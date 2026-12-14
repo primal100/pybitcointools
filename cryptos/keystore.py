@@ -1,4 +1,3 @@
-#!/usr/bin/env python2
 # -*- mode: python -*-
 #
 # Electrum - lightweight Bitcoin client
