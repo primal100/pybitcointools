@@ -6,14 +6,14 @@ from binascii import hexlify
 
 def serialize_header(inp: BlockHeader) -> bytes:
     o = encode(inp['version'], 256, 4)[::-1] + \
-        inp['prevhash'].decode('hex')[::-1] + \
-        inp['merkle_root'].decode('hex')[::-1] + \
+        binascii.unhexlify(inp['prevhash'])[::-1] + \
+        binascii.unhexlify(inp['merkle_root'])[::-1] + \
         encode(inp['timestamp'], 256, 4)[::-1] + \
         encode(inp['bits'], 256, 4)[::-1] + \
         encode(inp['nonce'], 256, 4)[::-1]
-    h = bin_sha256(bin_sha256(o))[::-1].encode('hex')
-    assert h == inp['hash'], (sha256(o), inp['hash'])
-    return o.encode('hex')
+    h = bin_sha256(bin_sha256(o))[::-1]
+    assert inp['hash'] in (h, hexlify(h), h.hex()), (sha256(o), inp['hash'])
+    return hexlify(o)
 
 
 def deserialize_header(inp: bytes) -> BlockHeader:

@@ -62,8 +62,10 @@ def txinputs(txhash, coin_symbol="BTC"):
     return unspents
 
 def pushtx(tx, coin_symbol="BTC"):
-    if not re.match('^[0-9a-fA-F]*$', tx):
-        tx = tx.encode('hex')
+    if isinstance(tx, bytes):
+        tx = tx.hex()
+    elif not re.fullmatch('[0-9a-fA-F]*', tx):
+        raise ValueError('Expected transaction bytes or hexadecimal text')
 
     base_url = get_url(coin_symbol)
     url = sendtx_url % base_url

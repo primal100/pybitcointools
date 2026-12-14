@@ -52,8 +52,10 @@ def txinputs(txhash, coin_symbol="LTC"):
     return unspents
 
 def pushtx(tx, coin_symbol="LTC"):
-    if not re.match('^[0-9a-fA-F]*$', tx):
-        tx = tx.encode('hex')
+    if isinstance(tx, bytes):
+        tx = tx.hex()
+    elif not re.fullmatch('[0-9a-fA-F]*', tx):
+        raise ValueError('Expected transaction bytes or hexadecimal text')
     url = sendtx_url % coin_symbol
     response = requests.post(url, {'tx_hex': tx})
     return response.json()
