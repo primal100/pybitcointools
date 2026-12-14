@@ -38,3 +38,31 @@ class TestTransactionBuilders(unittest.TestCase):
                                          change_addr=change, fee=1000)
                 self.assertEqual(tx['outs'][-1], {'script': coin.addrtoscript(change or sender),
                                                  'value': 1000})
+
+
+class TestCoinParity(unittest.IsolatedAsyncioTestCase):
+    async def test_builders_and_block_headers(self):
+        from cryptos.coins_async import Bitcoin as AsyncBitcoin
+
+        sync = Bitcoin(testnet=True)
+        self.addCleanup(sync.close)
+        coin = AsyncBitcoin(testnet=True)
+        self.addAsyncCleanup(coin.close)
+        inputs = ['01' * 32 + ':2']
+        outputs = [{'script': '51', 'value': 1234}]
+        options = {'sequence': 123, 'locktime': 456}
+        self.assertEqual(sync.mktx(inputs, outputs, **options), coin.mktx(inputs, outputs, **options))
+
+        async def header(height):
+            return {'height': height}
+
+        with patch.object(AsyncBitcoin, 'block_header', side_effect=header):
+            headers = [item async for item in coin.block_headers(2, 1)]
+            self.assertEqual(sync.block_headers(2, 1), headers)
+            self.assertEqual(headers, [{'height': 2}, {'height': 1}])
+
+        with patch.object(AsyncBitcoin, 'raw_block_header', side_effect=ConnectionError('offline')):
+            with self.assertRaisesRegex(ConnectionError, 'offline'):
+                await coin.raw_block_header(1)
+            with self.assertRaisesRegex(ConnectionError, 'offline'):
+                sync.raw_block_header(1)
