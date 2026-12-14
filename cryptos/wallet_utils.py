@@ -146,16 +146,16 @@ def DecodeAES(secret, e):
 
 def pw_encode(s, password):
     if password:
-        secret = Hash(password)
-        return EncodeAES(secret, to_bytes(s, "utf8")).decode('utf8')
+        secret = bin_dbl_sha256(password)
+        return EncodeAES(secret, from_string_to_bytes(s)).decode('utf8')
     else:
         return s
 
 def pw_decode(s, password):
     if password is not None:
-        secret = Hash(password)
+        secret = bin_dbl_sha256(password)
         try:
-            d = to_string(DecodeAES(secret, s), "utf8")
+            d = DecodeAES(secret, s).decode("utf8")
         except Exception:
             raise InvalidPassword()
         return d

@@ -130,7 +130,7 @@ class Wallet:
         if self.is_watching_only:
             return
         pkeys_for = [inp['address'] for inp in txobj['ins']]
-        privkeys = {address: self.privkey('address', password) for address in pkeys_for}
+        privkeys = {address: self.privkey(address, password=password) for address in pkeys_for}
         return self.coin.signall(txobj, privkeys)
 
     def pushtx(self, tx_hex):
