@@ -289,10 +289,6 @@ class BaseSyncCoin:
              sequence: int = 0xFFFFFFFF) -> Tx:
         return self._async_coin.mktx(ins, outs, locktime=locktime, sequence=sequence)
 
-    def mktx(self, ins: List[Union[TxInput, AnyStr]], outs: List[Union[TxOut, AnyStr]], locktime: int = 0,
-             sequence: int = 0xFFFFFFFF) -> Tx:
-        return self._async_coin.mktx(ins, outs, locktime=locktime, sequence=sequence)
-
     def mktx_with_change(self, ins: List[Union[TxInput, AnyStr, ElectrumXTx]], outs: List[Union[TxOut, AnyStr]],
                          change_addr: str = None, fee: int = None, estimate_fee_blocks: int = 6, locktime: int = 0,
                          sequence: int = 0xFFFFFFFF) -> Tx:
