@@ -30,6 +30,7 @@ class BaseSyncCoin:
     """
 
     def __init__(self, testnet: bool = False, use_ssl: bool = None, **kwargs):
+        self.timeout = kwargs.get("timeout", self.timeout)
         self._async_coin = self.coin_class(testnet=testnet, use_ssl=use_ssl, **kwargs)
         self._request_queue: Optional[janus.Queue[Tuple[Future, str, tuple, dict[str, Any]]]] = None
         self._loop_is_started = threading.Event()
