@@ -16,3 +16,21 @@ class TestExamples(unittest.TestCase):
             path = f"m/44'/0'/{account}'"
             store = from_bip39_seed(words, '', path, Bitcoin())
             self.assertEqual((store.xpub, HDWallet(store).new_receiving_address()), pair)
+
+    def test_unsigned_sweep(self):
+        coin = Bitcoin(testnet=True)
+        inputs = [{'tx_hash': '11' * 32, 'tx_pos': 0, 'value': 3000},
+                  {'tx_hash': '22' * 32, 'tx_pos': 1, 'value': 5000}]
+        recipient = 'tb1qg39yq6d5c62ezktqs5ufh3ku37vkg6nwk46cuc'
+
+        def sweep(fee):
+            amount = sum(item['value'] for item in inputs) - fee
+            if amount <= 0:
+                raise ValueError('Inputs must exceed the fee')
+            return coin.mktx(inputs, [{'address': recipient, 'value': amount}])
+
+        tx = sweep(1000)
+        self.assertEqual([i['tx_hash'] for i in tx['ins']], [i['tx_hash'] for i in inputs])
+        self.assertEqual(tx['outs'], [{'script': coin.addrtoscript(recipient), 'value': 7000}])
+        with self.assertRaises(ValueError):
+            sweep(8000)

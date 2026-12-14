@@ -669,3 +669,24 @@ for account in (0, 1):
     store = from_bip39_seed(words, '', path, Bitcoin())
     print(store.xpub, HDWallet(store).new_receiving_address())
 ```
+
+### Unsigned sweep with a fixed fee
+
+Use every selected unspent output and subtract the total fee once, in satoshis.
+For an estimated fee, call `coin.estimate_fee` on a provisional transaction
+with all inputs and a single destination output, then rebuild with that fee.
+This offline example uses synthetic inputs and stops before signing.
+
+```python
+from cryptos import Bitcoin
+
+coin = Bitcoin(testnet=True)
+inputs = [{'tx_hash': '11' * 32, 'tx_pos': 0, 'value': 3000},
+          {'tx_hash': '22' * 32, 'tx_pos': 1, 'value': 5000}]
+recipient = 'tb1qg39yq6d5c62ezktqs5ufh3ku37vkg6nwk46cuc'
+fee = 1000
+amount = sum(item['value'] for item in inputs) - fee
+if amount <= 0:
+    raise ValueError('Inputs must exceed the fee')
+tx = coin.mktx(inputs, [{'address': recipient, 'value': amount}])
+```
