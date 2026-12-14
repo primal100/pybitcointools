@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from copy import deepcopy
 
 from cryptos import Bitcoin
@@ -24,3 +25,16 @@ class TestTransactionBuilders(unittest.TestCase):
         self.assertEqual(coin.mktx_with_change(inputs, outputs, fee=2000)['outs'], [payment])
         self.assertEqual(coin.mktx(inputs, outputs)['outs'], [payment])
         self.assertEqual((inputs, outputs), original)
+
+    def test_preparemultitx_change_address(self):
+        coin = Bitcoin(testnet=True)
+        self.addCleanup(coin.close)
+        sender = 'mfWxJ45yp2SFn7UciZyNpvDKrzbhyfKrY8'
+        recipient = 'tb1qg39yq6d5c62ezktqs5ufh3ku37vkg6nwk46cuc'
+        inputs = [{'tx_hash': '11' * 32, 'tx_pos': 0, 'value': 10000, 'address': sender}]
+        with patch.object(coin.coin_class, 'unspent', return_value=inputs):
+            for change in (None, 'tb1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3apj6d3'):
+                tx = coin.preparemultitx(sender, [{'address': recipient, 'value': 8000}],
+                                         change_addr=change, fee=1000)
+                self.assertEqual(tx['outs'][-1], {'script': coin.addrtoscript(change or sender),
+                                                 'value': 1000})

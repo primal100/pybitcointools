@@ -300,7 +300,7 @@ class BaseSyncCoin:
 
     def preparemultitx(self, frm: str, outs: List[TxOut], change_addr: str = None,
                        fee: int = None, estimate_fee_blocks: int = 6) -> Tx:
-        return self._run_async("preparemultitx", frm, outs, change_addr=change, fee=fee,
+        return self._run_async("preparemultitx", frm, outs, change_addr=change_addr, fee=fee,
                                estimate_fee_blocks=estimate_fee_blocks)
 
     def preparetx(self, frm: str, to: str, value: int, fee: int = None, estimate_fee_blocks: int = 6,
