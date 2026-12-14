@@ -489,5 +489,22 @@ class TestWalletKeystoreAddressIntegrity(unittest.TestCase):
                          "cRkgP842XmEK8yr8uDA8QD5kXfBtoTyhjtvGkQTLeXPyZdFWUr2v")
 
 
+class TestWalletSigning(unittest.TestCase):
+    def test_sign_two_encrypted_wallet_inputs(self):
+        coin = Bitcoin()
+        wallet = coin.wallet('abandon ' * 11 + 'about')
+        addresses = wallet.new_receiving_addresses(2)
+        wallet.keystore.update_password(None, 'fixture')
+        inputs = [{'tx_hash': '11' * 32, 'tx_pos': i, 'address': addr}
+                  for i, addr in enumerate(addresses)]
+        unsigned = coin.mktx(inputs, [{'address': addresses[0], 'value': 1000}])
+        signed = wallet.sign(unsigned, password='fixture')
+        for i, addr in enumerate(addresses):
+            signature, pubkey = deserialize_script(signed['ins'][i]['script'])
+            self.assertEqual(coin.pubtoaddr(pubkey), addr)
+            self.assertTrue(verify_tx_input(serialize(signed), i, coin.addrtoscript(addr),
+                                            signature, pubkey))
+
+
 if __name__ == '__main__':
     unittest.main()
