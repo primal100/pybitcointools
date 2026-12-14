@@ -653,3 +653,19 @@ in `cryptos/electrumx_client/servers/` and pass its filename, for example
 Use the format in `doge.json` for TCP or the `s` port field for TLS.
 The client tries other eligible servers after a connection failure and raises
 `CannotConnectToAnyElectrumXServer` when it runs out of candidates.
+
+### Additional Bitcoin BIP44 accounts
+
+The hardened account number is zero-based. Use the account path to derive the
+account keystore, then derive its first receiving address on branch 0. This
+example uses a public test mnemonic.
+
+```python
+from cryptos import Bitcoin, HDWallet, from_bip39_seed
+
+words = 'abandon ' * 11 + 'about'
+for account in (0, 1):
+    path = f"m/44'/0'/{account}'"
+    store = from_bip39_seed(words, '', path, Bitcoin())
+    print(store.xpub, HDWallet(store).new_receiving_address())
+```
