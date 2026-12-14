@@ -68,7 +68,8 @@ class BaseSyncCoin:
                         result = await asyncio.wait_for(coro, timeout=self.timeout)
                         fut.set_result(result)
                     except BaseException as e:
-                        fut.set_exception(e)
+                        # Callers may clear traceback frames, including this suspended worker.
+                        fut.set_exception(e.with_traceback(e.__traceback__.tb_next))
                     finally:
                         if method == "close":
                             break
