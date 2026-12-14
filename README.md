@@ -645,3 +645,11 @@ not understanding what they were doing or because of bugs.
 
 If you wish to work together on crypto or other software related projects you can contact me using social links on my Github profile.
 I can very easily and quickly build software tools on top of this pybitcointools library.
+### Electrum server selection
+
+To use a custom list, place a JSON file alongside the installed server lists
+in `cryptos/electrumx_client/servers/` and pass its filename, for example
+`Doge(client_kwargs={'server_file': 'custom.json', 'use_ssl': False})`.
+Use the format in `doge.json` for TCP or the `s` port field for TLS.
+The client tries other eligible servers after a connection failure and raises
+`CannotConnectToAnyElectrumXServer` when it runs out of candidates.
