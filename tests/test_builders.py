@@ -1,0 +1,26 @@
+import unittest
+from copy import deepcopy
+
+from cryptos import Bitcoin
+
+
+class TestTransactionBuilders(unittest.TestCase):
+    def test_retry_with_same_inputs_and_outputs(self):
+        coin = Bitcoin(testnet=True)
+        self.addCleanup(coin.close)
+        sender = 'mfWxJ45yp2SFn7UciZyNpvDKrzbhyfKrY8'
+        recipient = 'tb1qg39yq6d5c62ezktqs5ufh3ku37vkg6nwk46cuc'
+        inputs = [{'output': '11' * 32 + ':1', 'value': 10000, 'address': sender}]
+        outputs = [{'address': recipient, 'value': 8000}]
+        original = deepcopy((inputs, outputs))
+
+        with self.assertRaisesRegex(Exception, 'Not enough money'):
+            coin.mktx_with_change(inputs, outputs, fee=3000)
+        self.assertEqual((inputs, outputs), original)
+
+        payment = {'script': coin.addrtoscript(recipient), 'value': 8000}
+        change = {'script': coin.addrtoscript(sender), 'value': 1000}
+        self.assertEqual(coin.mktx_with_change(inputs, outputs, fee=1000)['outs'], [payment, change])
+        self.assertEqual(coin.mktx_with_change(inputs, outputs, fee=2000)['outs'], [payment])
+        self.assertEqual(coin.mktx(inputs, outputs)['outs'], [payment])
+        self.assertEqual((inputs, outputs), original)

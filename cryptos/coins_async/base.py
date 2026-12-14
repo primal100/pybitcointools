@@ -910,6 +910,8 @@ class BaseCoin:
         Ins and outs are both lists of dicts.
         """
 
+        ins = deepcopy(ins)
+        outs = deepcopy(outs)
         txobj = {"locktime": locktime, "version": 1}
         for i, inp in enumerate(ins):
             if isinstance(inp, string_or_bytes_types):
@@ -958,8 +960,7 @@ class BaseCoin:
         isum = sum(inp['value'] for inp in ins)
         osum = sum(out['value'] for out in outs)
         change_out = {"address": change_addr, "value": isum - osum}
-        outs += [change_out]
-        txobj = self.mktx(ins, outs, locktime=locktime, sequence=sequence)
+        txobj = self.mktx(ins, [*outs, change_out], locktime=locktime, sequence=sequence)
 
         if fee is None:
             fee = max(await self.estimate_fee(txobj, numblocks=estimate_fee_blocks), self.minimum_fee)
@@ -967,9 +968,9 @@ class BaseCoin:
             raise Exception(f"Not enough money. You have {isum} but need {osum+fee} ({osum} + fee of {fee}).")
 
         if change_out['value'] > fee:
-            change_out['value'] = isum - osum - fee
+            txobj['outs'][-1]['value'] = isum - osum - fee
         else:
-            outs.remove(change_out)
+            txobj['outs'].pop()
 
         return txobj
 
@@ -982,7 +983,7 @@ class BaseCoin:
         unspents = await self.unspent(frm)
         if fee is None:
             unspents2 = select(unspents, outvalue)
-            tx = await self.mktx_with_change(unspents2, deepcopy(outs), fee=0, change_addr=change_addr)
+            tx = await self.mktx_with_change(unspents2, outs, fee=0, change_addr=change_addr)
             fee = max(await self.estimate_fee(tx, estimate_fee_blocks), self.minimum_fee)
         unspents2 = select(unspents, outvalue + fee)
         change_addr = change_addr or frm
