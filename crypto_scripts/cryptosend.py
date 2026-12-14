@@ -20,6 +20,10 @@ async def get_confirmation() -> bool:
 
 async def send(coin: str, testnet: bool, addr: str, to: str, amount: int,
                fee: float = None, change_addr: Optional[str] = None, privkey: Optional[str] = None):
+    return await _send(coin, testnet, addr, to, amount, fee, change_addr, privkey, yes=False)
+
+
+async def _send(coin, testnet, addr, to, amount, fee, change_addr, privkey, *, yes):
     coin = get_coin(coin, testnet=testnet)
     tx = await coin.preparetx(addr, to, amount, fee=fee, change_addr=change_addr)
     print(serialize(tx))
@@ -42,7 +46,7 @@ async def send(coin: str, testnet: bool, addr: str, to: str, amount: int,
     tx = coin.signall(tx, privkey)
     print(serialize(tx))
     print(tx)
-    if args.yes or await get_confirmation():
+    if yes or await get_confirmation():
         try:
             result = await coin.pushtx(tx)
             print(f'Transaction broadcasted successfully {result}')
@@ -64,8 +68,8 @@ def main():
     parser.add_argument("-p", "--privkey", help="Private Key")
     parser.add_argument("-y", "--yes", help="Confirm", action="store_true")
     args = parser.parse_args()
-    asyncio.run(send(args.coin, args.testnet, args.addr, args.to, args.amount,
-                     args.fee, args.change, args.privkey))
+    asyncio.run(_send(args.coin, args.testnet, args.addr, args.to, args.amount,
+                     args.fee, args.change, args.privkey, yes=args.yes))
 
 
 if __name__ == "__main__":
