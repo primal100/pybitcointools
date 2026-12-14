@@ -10,6 +10,7 @@ setup(name='cryptos',
       author_email='greatestloginnameever@gmail.com',
       url='http://github.com/primal100/pybitcointools',
       packages=find_packages(),
+      scripts=['cryptotool'],
       include_package_data=True,
       install_requires=[
             "requests",

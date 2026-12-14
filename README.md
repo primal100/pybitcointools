@@ -448,7 +448,7 @@ Run each script with -h option for details on the cli options.
 
 ### The cryptotool command line interface:
 
-Cryptool is back to work in progress. This is a legacy reference for now. Use the scripts from the previous section for now.
+The package installs the legacy `cryptotool` command. Run `cryptotool` for usage or `cryptotool sha256 hello` for an offline example.
 
 
     cryptotool bip32_master_key 21456t243rhgtucyadh3wgyrcubw3grydfbng
