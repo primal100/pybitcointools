@@ -97,6 +97,7 @@ class BaseCoin:
             self.is_testnet = True
             for k, v in self.testnet_overrides.items():
                 setattr(self, k, v)
+        self.client_kwargs = self.client_kwargs.copy()
         # override default attributes from kwargs
         for key, value in kwargs.items():
             if isinstance(value, dict):

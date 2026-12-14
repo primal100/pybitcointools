@@ -248,6 +248,8 @@ class ElectrumXClient:
 
     def _set_new_server(self):
         self.host = self._choose_new_server()
+        if self.host is None:
+            raise CannotConnectToAnyElectrumXServer
         self.server = self._servers[self.host]
         try:
             self.port = int(self.server[self._port_key])
@@ -316,7 +318,7 @@ class ElectrumXClient:
         self.session = None
         self._failed_servers.append(self.host)
         if not self.is_closing:
-            if len(self._failed_servers) == len(self._servers):
+            if not self._get_eligible_servers():
                 raise CannotConnectToAnyElectrumXServer
             await self.connect_to_any_server()
 
