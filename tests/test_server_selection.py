@@ -24,3 +24,23 @@ class TestServerSelection(unittest.IsolatedAsyncioTestCase):
         custom = Doge(client_kwargs={'server_file': 'testing.json'})
         self.assertEqual(custom.client_kwargs['server_file'], 'testing.json')
         self.assertEqual(Doge().client_kwargs['server_file'], 'doge.json')
+
+
+class TestSyncDeadline(unittest.TestCase):
+    def test_timeout_and_explicit_cancellation(self):
+        import asyncio
+        from cryptos import Bitcoin
+
+        async def delayed(addr):
+            await asyncio.sleep(0.2)
+            return {'confirmed': 0, 'unconfirmed': 0}
+
+        coin = Bitcoin(timeout=0.05)
+        self.addCleanup(coin.close)
+        with patch.object(coin.coin_class, 'get_balance', side_effect=delayed):
+            with self.assertRaises(asyncio.TimeoutError):
+                coin.get_balance('fixture')
+        for error in (ConnectionError, asyncio.CancelledError):
+            with patch.object(coin.coin_class, 'get_balance', side_effect=error):
+                with self.assertRaises(error):
+                    coin.get_balance('fixture')
