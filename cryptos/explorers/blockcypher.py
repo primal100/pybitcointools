@@ -1,11 +1,12 @@
 import re
-#from blockcypher import api
 from .utils import parse_addr_args
 
 def unspent(*addrs, coin_symbol=None, api_key=None, **kwargs):
 
     if len(addrs) == 0:
         return []
+
+    from blockcypher import api
 
     addrs = parse_addr_args(*addrs)
 
@@ -18,6 +19,8 @@ def unspent(*addrs, coin_symbol=None, api_key=None, **kwargs):
     return result
 
 def pushtx(tx, coin_symbol=None, api_key=None):
+    from blockcypher import api
+
     if isinstance(tx, bytes):
         tx = tx.hex()
     elif not re.fullmatch('[0-9a-fA-F]*', tx):
@@ -27,4 +30,6 @@ def pushtx(tx, coin_symbol=None, api_key=None):
 # Gets the transaction output history of an address,
 # including whether or not they have been spent
 def history(addr, coin_symbol=None, api_key=None, **kwargs):
+    from blockcypher import api
+
     return api.get_address_full(addr, coin_symbol=coin_symbol, api_key=None, **kwargs)
